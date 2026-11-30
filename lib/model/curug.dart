@@ -1,17 +1,42 @@
 import 'package:flutter/material.dart';
 
 class Curug {
-  final String nama;
-  final String status;
-  final Color statusColor;
-  final String harga;
-  final String imageUrl;
+  int? id;
+  String? namaCurug;
+  String? status;
+  String? hargaTiket;
+  String? gambar;
 
   Curug({
-    required this.nama,
-    required this.status,
-    required this.statusColor,
-    required this.harga,
-    required this.imageUrl,
+    this.id,
+    this.namaCurug,
+    this.status,
+    this.hargaTiket,
+    this.gambar,
   });
+
+  factory Curug.fromJson(Map<String, dynamic> obj) {
+    return Curug(
+      id: obj['id'],
+      namaCurug: obj['nama_curug'],
+      status: obj['status'],
+      hargaTiket: obj['harga_tiket'],
+      gambar: obj['gambar'],
+    );
+  }
+
+  // Penentuan warna indikator berdasarkan status curug
+  Color get statusColor {
+    switch (status) {
+      case 'Aman':
+        return const Color(0xFF10B981);
+      case 'Waspada':
+        return const Color(0xFFF59E0B);
+      case 'Bahaya':
+        return const Color(0xFFEF4444);
+      case 'Tutup':
+      default:
+        return Color(0xFF6B7280);
+    }
+  }
 }

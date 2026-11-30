@@ -1,5 +1,6 @@
+import 'package:curug/ui/user/login_page.dart';
 import 'package:flutter/material.dart';
-import 'login_page.dart';
+// import 'login_page.dart';
 
 class DaftarAkun extends StatefulWidget {
   const DaftarAkun({Key? key}) : super(key: key);
@@ -296,7 +297,7 @@ class _DaftarAkunState extends State<DaftarAkun> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const LoginScreen(),
+                  builder: (context) => const Login(),
                 ),
               );
             },
@@ -397,7 +398,7 @@ class _DaftarAkunState extends State<DaftarAkun> {
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const LoginScreen(),
+                          builder: (context) => const Login(),
                         ),
                         (Route<dynamic> route) => false,
                       );
