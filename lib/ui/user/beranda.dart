@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../model/curug.dart';
+import '../../widget/status_dialog.dart';
+import 'curug_detail_page.dart';
 
 class BerandaPage extends StatefulWidget {
   const BerandaPage({Key? key}) : super(key: key);
@@ -9,197 +11,117 @@ class BerandaPage extends StatefulWidget {
 }
 
 class _BerandaPageState extends State<BerandaPage> {
-  final _searchTextboxController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+  int _selectedNavIndex = 0;
 
-  int _selectedIndex = 0;
-  String _kataKunci = '';
-
-  final List<Curug> daftarCurug = [
-    Curug(
-      id: 1,
-      namaCurug: 'Bhumi Bambu',
-      status: 'Aman',
-      hargaTiket: 'Rp25.000',
-      gambar:
-          'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400',
-    ),
-    Curug(
-      id: 2,
-      namaCurug: 'Curug Tebela',
-      status: 'Tutup',
-      hargaTiket: 'Rp7.000',
-      gambar:
-          'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=400',
-    ),
-    Curug(
-      id: 3,
-      namaCurug: 'Curug Jenggala',
-      status: 'Bahaya',
-      hargaTiket: 'Rp15.000',
-      gambar:
-          'https://images.unsplash.com/photo-1546587348-d12660c30c50?w=400',
-    ),
-    Curug(
-      id: 4,
-      namaCurug: 'Curug Telu',
-      status: 'Waspada',
-      hargaTiket: 'Rp5.000',
-      gambar:
-          'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400',
-    ),
-    Curug(
-      id: 5,
-      namaCurug: 'Curug Kanesia',
-      status: 'Aman',
-      hargaTiket: 'Rp5.000',
-      gambar:
-          'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=400',
-    ),
-    Curug(
-      id: 6,
-      namaCurug: 'Curug Pete',
-      status: 'Aman',
-      hargaTiket: 'Rp5.000',
-      gambar:
-          'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400',
-    ),
-    Curug(
-      id: 7,
-      namaCurug: 'Curug Bayan',
-      status: 'Aman',
-      hargaTiket: 'Rp5.000',
-      gambar:
-          'https://images.unsplash.com/photo-1546587348-d12660c30c50?w=400',
-    ),
+  final List<Curug> _semuaCurug = [
+    Curug(id: 1, namaCurug: 'Bhumi Bambu', status: 'Aman', hargaTiket: '25000'),
+    Curug(id: 2, namaCurug: 'Curug Tebela', status: 'Tutup', hargaTiket: '7000'),
+    Curug(id: 3, namaCurug: 'Curug Jenggala', status: 'Bahaya', hargaTiket: '15000'),
+    Curug(id: 4, namaCurug: 'Curug Telu', status: 'Waspada', hargaTiket: '5000'),
+    Curug(id: 5, namaCurug: 'Curug Kanesia', status: 'Aman', hargaTiket: '5000'),
+    Curug(id: 6, namaCurug: 'Curug Pete', status: 'Aman', hargaTiket: '5000'),
+    Curug(id: 7, namaCurug: 'Curug Bayan', status: 'Aman', hargaTiket: '5000'),
   ];
+
+  String _kataKunci = '';
+  List<Curug> _hasilPencarian = [];
+  List<Curug> _rekomendasiLainnya = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _hasilPencarian = _semuaCurug;
+  }
+
+  // Memfilter data curug setiap kali teks di kolom pencarian berubah
+  void _cariCurug(String input) {
+    final query = input.trim().toLowerCase();
+    setState(() {
+      _kataKunci = input.trim();
+      if (query.isEmpty) {
+        _hasilPencarian = _semuaCurug;
+        _rekomendasiLainnya = [];
+      } else {
+        _hasilPencarian = _semuaCurug.where((curug) {
+          final nama = (curug.namaCurug ?? '').toLowerCase();
+          return nama.contains(query);
+        }).toList();
+
+        // Ambil maksimal 3 curug lain yang tidak masuk hasil pencarian
+        _rekomendasiLainnya = _semuaCurug
+            .where((curug) => !_hasilPencarian.contains(curug))
+            .take(3)
+            .toList();
+      }
+    });
+  }
 
   @override
   void dispose() {
-    _searchTextboxController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Curug> hasilPencarian = daftarCurug
-        .where(
-          (c) => (c.namaCurug ?? '')
-              .toLowerCase()
-              .contains(_kataKunci.toLowerCase()),
-        )
-        .toList();
-
-    final List<Curug> rekomendasiLainnya =
-        daftarCurug.where((c) => !hasilPencarian.contains(c)).toList();
+    final sedangMencari = _kataKunci.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF33592E),
+      backgroundColor: const Color(0xFF3A6132),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            _headerBeranda(),
+            _header(),
             Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(36),
-                  topRight: Radius.circular(36),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFAFAFA),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
-                child: Container(
-                  width: double.infinity,
-                  color: const Color(0xFFFDFDFD),
-                  child: CustomScrollView(
-                    slivers: [
-                      // 1. Banner Selamat Datang (Ikut tergulung ke atas sampai hilang)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 24, 24, 4),
-                          child: _bannerSelamatDatang(),
-                        ),
-                      ),
-
-                      // 2. Search + Judul Section (Ikut naik lalu menempel/diam di atas)
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _StickyHeaderDelegate(
-                          height: 122,
-                          kataKunci: _kataKunci,
-                          child: Container(
-                            color: const Color(0xFFFDFDFD),
-                            padding: const EdgeInsets.fromLTRB(24, 14, 24, 10),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _searchTextField(),
-                                const SizedBox(height: 16),
-                                if (_kataKunci.isEmpty)
-                                  _headerRekomendasi()
-                                else
-                                  Text(
-                                    'Hasil pencarian: $_kataKunci',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color(0xFF33592E),
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                              ],
-                            ),
+                child: ClipRRect(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _bannerSelamatDatang(),
+                        const SizedBox(height: 16),
+                        _kolomPencarian(),
+                        const SizedBox(height: 20),
+                        if (!sedangMencari) ...[
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _judulBagian('Rekomendasi Curug'),
+                              _tombolStatus(),
+                            ],
                           ),
-                        ),
-                      ),
-
-                      // 3. Daftar Curug yang bisa di-scroll di bawah header sticky
-                      if (_kataKunci.isEmpty)
-                        _buildSliverListCurug(daftarCurug)
-                      else ...[
-                        if (hasilPencarian.isEmpty)
-                          const SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(24, 4, 24, 16),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    'Tidak ditemukan',
-                                    style: TextStyle(
-                                      color: Color(0xFFEF4444),
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Icon(
-                                    Icons.search_off,
-                                    color: Color(0xFFEF4444),
-                                    size: 20,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        else
-                          _buildSliverListCurug(hasilPencarian),
-                        if (rekomendasiLainnya.isNotEmpty) ...[
-                          const SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(24, 12, 24, 14),
-                              child: Text(
-                                'Mungkin Anda juga suka?',
-                                style: TextStyle(
-                                  color: Color(0xFF33592E),
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
+                          const SizedBox(height: 10),
+                          _daftarCurug(_semuaCurug.take(4).toList()),
+                        ] else ...[
+                          _judulBagian(
+                            'Hasil pencarian: ${_kataKunci.toLowerCase()}',
+                            ukuran: 16,
                           ),
-                          _buildSliverListCurug(rekomendasiLainnya),
+                          const SizedBox(height: 10),
+                          if (_hasilPencarian.isEmpty)
+                            _pesanTidakDitemukan()
+                          else
+                            _daftarCurug(_hasilPencarian),
+                          if (_rekomendasiLainnya.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            _judulBagian('Mungkin Anda juga suka?', ukuran: 16),
+                            const SizedBox(height: 10),
+                            _daftarCurug(_rekomendasiLainnya),
+                          ],
                         ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -207,102 +129,74 @@ class _BerandaPageState extends State<BerandaPage> {
           ],
         ),
       ),
-      bottomNavigationBar: _bottomNavBar(),
+      bottomNavigationBar: _bottomNav(),
     );
   }
 
-  // Helper SliverList Modular untuk Daftar Curug
-  Widget _buildSliverListCurug(List<Curug> items) {
-    return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-      sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => ItemCurug(curug: items[index]),
-          childCount: items.length,
+  // Header hijau bagian atas dengan sapaan dan hiasan lingkaran
+  Widget _header() {
+    return ClipRect(
+      child: SizedBox(
+        height: 92,
+        width: double.infinity,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -28,
+              top: -18,
+              child: Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0x55FFFFFF),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 2,
+              top: 12,
+              child: Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0x77FFFFFF),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+            const Positioned(
+              left: 20,
+              bottom: 20,
+              child: Text(
+                'Hallo, Igo',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // Bagian Header Atas
-  Widget _headerBeranda() {
-    return SizedBox(
-      height: 115,
-      child: Stack(
-        children: [
-          Positioned(
-            right: -15,
-            top: 5,
-            child: Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.35),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 5,
-            top: 15,
-            child: Container(
-              width: 85,
-              height: 85,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.5),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 28,
-              vertical: 24,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Hallo, Igo',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFD9D9D9),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Banner Selamat Datang
+  // Banner "Selamat Datang"
   Widget _bannerSelamatDatang() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 22,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF33592E),
-        borderRadius: BorderRadius.circular(24),
+        color: const Color(0xFF3A6132),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: const Column(
         children: [
@@ -310,18 +204,17 @@ class _BerandaPageState extends State<BerandaPage> {
             'Selamat Datang',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 8),
+          SizedBox(height: 6),
           Text(
-            'Cek status curug, pesan tiket, dan informasi\nCurug di Baturraden dengan lebih mudah',
+            'Cek status curug, pesan tiket, dan informasi Curug di Baturraden dengan lebih mudah',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: Color(0xFFE5E7EB),
               fontSize: 12.5,
-              height: 1.4,
             ),
           ),
         ],
@@ -329,264 +222,145 @@ class _BerandaPageState extends State<BerandaPage> {
     );
   }
 
-  // Kolom Pencarian
-  Widget _searchTextField() {
-    return TextFormField(
-      controller: _searchTextboxController,
-      keyboardType: TextInputType.text,
-      onChanged: (value) {
-        setState(() {
-          _kataKunci = value;
-        });
-      },
+  // Kolom pencarian dengan ikon kaca pembesar dan tombol hapus (X)
+  Widget _kolomPencarian() {
+    return TextField(
+      controller: _searchController,
+      onChanged: _cariCurug,
       decoration: InputDecoration(
         hintText: 'Cari Curug',
-        hintStyle: TextStyle(
-          color: Colors.grey.shade600,
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
-        ),
-        prefixIcon: Icon(
-          Icons.search,
-          color: Colors.grey.shade600,
-          size: 26,
-        ),
-        suffixIcon: _kataKunci.isNotEmpty
+        prefixIcon: const Icon(Icons.search, color: Colors.black54),
+        suffixIcon: _searchController.text.isNotEmpty
             ? IconButton(
-                icon: Icon(Icons.close, color: Colors.grey.shade600),
+                icon: const Icon(Icons.clear),
                 onPressed: () {
-                  _searchTextboxController.clear();
-                  setState(() {
-                    _kataKunci = '';
-                  });
+                  _searchController.clear();
+                  _cariCurug('');
                 },
               )
             : null,
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+        ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(
-            color: Colors.grey.shade400,
-            width: 1,
-          ),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(
-            color: Color(0xFF33592E),
-            width: 1.5,
-          ),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF3A6132), width: 1.5),
         ),
       ),
     );
   }
 
-  // Judul Rekomendasi Curug & Tombol Status
-  Widget _headerRekomendasi() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Text(
-          'Rekomendasi Curug',
-          style: TextStyle(
-            color: Color(0xFF33592E),
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        GestureDetector(
-          onTap: _showStatusDialog,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 5,
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE9ED9A),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.grey.shade500,
-                width: 0.8,
-              ),
-            ),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.info,
-                  size: 15,
-                  color: Colors.black87,
-                ),
-                SizedBox(width: 4),
-                Text(
-                  'Status?',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Pop-up Dialog Penjelasan Status Curug
-  void _showStatusDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(
-                child: Text(
-                  'STATUS',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _itemPenjelasanStatus(
-                warna: const Color(0xFF10B981),
-                judul: 'Aman',
-                deskripsi:
-                    'Cuaca cerah atau berawan, debit air normal, arus tenang, dan aman untuk berenang atau bermain.',
-              ),
-              const SizedBox(height: 16),
-              _itemPenjelasanStatus(
-                warna: const Color(0xFFF59E0B),
-                judul: 'Waspada',
-                deskripsi:
-                    'Sedang gerimis, cuaca mendung gelap di arah hulu (Gunung Slamet), atau debit air mulai mengalami sedikit peningkatan namun masih dalam batas toleransi.',
-              ),
-              const SizedBox(height: 16),
-              _itemPenjelasanStatus(
-                warna: const Color(0xFFEF4444),
-                judul: 'Bahaya',
-                deskripsi:
-                    'Hujan deras, debit air meningkat drastis (air bah/keruh), atau arus sangat deras yang berisiko tinggi bagi keselamatan.',
-              ),
-              const SizedBox(height: 16),
-              _itemPenjelasanStatus(
-                warna: const Color(0xFF9CA3AF),
-                judul: 'Tutup',
-                deskripsi:
-                    'Curug ditutup sementara untuk perbaikan fasilitas, pemulihan pasca-bencana, atau karena sudah di luar jam operasional (misal: malam hari).',
-              ),
-              const SizedBox(height: 24),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3F4A22),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Kembali',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+  Widget _judulBagian(String teks, {double ukuran = 18}) {
+    return Text(
+      teks,
+      style: TextStyle(
+        fontSize: ukuran,
+        fontWeight: FontWeight.bold,
+        color: const Color(0xFF3F522B),
       ),
     );
   }
 
-  Widget _itemPenjelasanStatus({
-    required Color warna,
-    required String judul,
-    required String deskripsi,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+  // Tombol "Status?" di sebelah kanan judul Rekomendasi Curug
+  Widget _tombolStatus() {
+    return GestureDetector(
+      onTap: _tampilkanDialogStatus,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE7DE66),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.circle, color: warna, size: 16),
-            const SizedBox(width: 8),
+            Icon(Icons.info_outline, size: 13, color: Colors.black87),
+            SizedBox(width: 4),
             Text(
-              judul,
+              'Status?',
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: warna,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          deskripsi,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.black87,
-            height: 1.35,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  // Navigasi Bawah
-  Widget _bottomNavBar() {
+  // Menampilkan pop-up penjelasan status
+  void _tampilkanDialogStatus() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) => const StatusDialog(),
+    );
+  }
+
+  Widget _pesanTidakDitemukan() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Text(
+            'Tidak ditemukan',
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(width: 6),
+          Icon(Icons.search_off, color: Colors.red, size: 20),
+        ],
+      ),
+    );
+  }
+
+  Widget _daftarCurug(List<Curug> list) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      itemCount: list.length,
+      itemBuilder: (context, i) => ItemCurug(curug: list[i]),
+    );
+  }
+
+  Widget _bottomNav() {
     return BottomNavigationBar(
-      currentIndex: _selectedIndex,
-      onTap: (index) {
-        setState(() {
-          _selectedIndex = index;
-        });
-      },
+      currentIndex: _selectedNavIndex,
       type: BottomNavigationBarType.fixed,
       backgroundColor: Colors.white,
-      selectedItemColor: const Color(0xFF33592E),
+      selectedItemColor: const Color(0xFF3A6132),
       unselectedItemColor: Colors.black87,
-      selectedLabelStyle: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-      ),
-      unselectedLabelStyle: const TextStyle(fontSize: 11),
+      onTap: (index) {
+        setState(() {
+          _selectedNavIndex = index;
+        });
+      },
       items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Beranda'),
         BottomNavigationBarItem(
-          icon: Icon(Icons.home_rounded, size: 28),
-          label: 'Beranda',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.chat_bubble_rounded, size: 26),
+          icon: Icon(Icons.chat_bubble_outline),
           label: 'Chat Bot',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.notifications_rounded, size: 28),
+          icon: Icon(Icons.notifications_none),
           label: 'Notifikasi',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.account_circle_outlined, size: 28),
+          icon: Icon(Icons.account_circle_outlined),
           label: 'Profil',
         ),
       ],
@@ -594,39 +368,7 @@ class _BerandaPageState extends State<BerandaPage> {
   }
 }
 
-// Delegate untuk menahan (Sticky/Pin) Search Bar & Judul Rekomendasi saat di-scroll
-class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final double height;
-  final String kataKunci;
-  final Widget child;
-
-  _StickyHeaderDelegate({
-    required this.height,
-    required this.kataKunci,
-    required this.child,
-  });
-
-  @override
-  double get minExtent => height;
-
-  @override
-  double get maxExtent => height;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return child;
-  }
-
-  @override
-  bool shouldRebuild(covariant _StickyHeaderDelegate oldDelegate) {
-    return kataKunci != oldDelegate.kataKunci || height != oldDelegate.height;
-  }
-}
-
+// Pemisahan tampilan 1 kartu curug ke class StatelessWidget tersendiri
 class ItemCurug extends StatelessWidget {
   final Curug curug;
 
@@ -636,97 +378,91 @@ class ItemCurug extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // Aksi saat card curug diklik (misal pindah ke halaman detail)
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CurugDetailPage(curug: curug),
+          ),
+        );
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+      child: Card(
+        color: Colors.white,
+        elevation: 2,
+        margin: const EdgeInsets.only(bottom: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                curug.gambar ?? '',
-                width: 95,
-                height: 68,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: 95,
-                  height: 68,
-                  color: Colors.grey.shade300,
-                  child: const Icon(Icons.image, color: Colors.grey),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Container(
+                width: 88,
+                height: 70,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDCE8D8),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.water,
+                  color: Color(0xFF3A6132),
+                  size: 32,
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    curug.namaCurug ?? '-',
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      curug.namaCurug ?? '-',
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: curug.statusColor,
-                          shape: BoxShape.circle,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: curug.statusColor,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        curug.status ?? '-',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: curug.statusColor,
+                        const SizedBox(width: 6),
+                        Text(
+                          curug.status ?? '-',
+                          style: TextStyle(
+                            color: curug.statusColor,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.payments_outlined,
-                        size: 14,
-                        color: Colors.black87,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        curug.hargaTiket ?? '-',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.confirmation_number_outlined,
+                          size: 15,
+                          color: Colors.black54,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 4),
+                        Text(
+                          curug.hargaFormat,
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -17,26 +17,46 @@ class Curug {
 
   factory Curug.fromJson(Map<String, dynamic> obj) {
     return Curug(
-      id: obj['id'],
-      namaCurug: obj['nama_curug'],
-      status: obj['status'],
-      hargaTiket: obj['harga_tiket'],
-      gambar: obj['gambar'],
+      id: obj['id'] == null ? null : int.tryParse(obj['id'].toString()),
+      namaCurug: obj['nama_curug']?.toString(),
+      status: obj['status']?.toString(),
+      hargaTiket: obj['harga_tiket']?.toString(),
+      gambar: obj['gambar']?.toString(),
     );
+  }
+
+  int get hargaAngka {
+    if (hargaTiket == null) return 0;
+    return num.tryParse(hargaTiket!.trim())?.toInt() ?? 0;
+  }
+
+  String get hargaFormat => formatRupiah(hargaAngka);
+
+  static String formatRupiah(int angka) {
+    final str = angka.toString();
+    final buffer = StringBuffer();
+    for (int i = 0; i < str.length; i++) {
+      final posisiDariBelakang = str.length - i;
+      buffer.write(str[i]);
+      if (posisiDariBelakang > 1 && posisiDariBelakang % 3 == 1) {
+        buffer.write('.');
+      }
+    }
+    return 'Rp$buffer';
   }
 
   // Penentuan warna indikator berdasarkan status curug
   Color get statusColor {
-    switch (status) {
-      case 'Aman':
+    switch (status?.toLowerCase()) {
+      case 'aman':
         return const Color(0xFF10B981);
-      case 'Waspada':
+      case 'waspada':
         return const Color(0xFFF59E0B);
-      case 'Bahaya':
+      case 'bahaya':
         return const Color(0xFFEF4444);
-      case 'Tutup':
+      case 'tutup':
       default:
-        return Color(0xFF6B7280);
+        return const Color(0xFF6B7280);
     }
   }
 }
