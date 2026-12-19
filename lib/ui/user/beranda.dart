@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../model/curug.dart';
 import '../../widget/status_dialog.dart';
+import 'curug_detail_page.dart';
 
 class BerandaPage extends StatefulWidget {
   const BerandaPage({Key? key}) : super(key: key);
@@ -13,7 +14,6 @@ class _BerandaPageState extends State<BerandaPage> {
   final TextEditingController _searchController = TextEditingController();
   int _selectedNavIndex = 0;
 
-  // Data sementara dengan angka polos (nanti diganti hasil dari API)
   final List<Curug> _semuaCurug = [
     Curug(id: 1, namaCurug: 'Bhumi Bambu', status: 'Aman', hargaTiket: '25000'),
     Curug(id: 2, namaCurug: 'Curug Tebela', status: 'Tutup', hargaTiket: '7000'),
@@ -269,7 +269,7 @@ class _BerandaPageState extends State<BerandaPage> {
     );
   }
 
-  // Tombol pill kuning "Status?" di sebelah kanan judul Rekomendasi Curug
+  // Tombol "Status?" di sebelah kanan judul Rekomendasi Curug
   Widget _tombolStatus() {
     return GestureDetector(
       onTap: _tampilkanDialogStatus,
@@ -337,7 +337,6 @@ class _BerandaPageState extends State<BerandaPage> {
     );
   }
 
-  // Navigasi bawah (tab lain nanti disambungkan dengan halaman teman tim)
   Widget _bottomNav() {
     return BottomNavigationBar(
       currentIndex: _selectedNavIndex,
@@ -379,12 +378,10 @@ class ItemCurug extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // Sementara tampilkan SnackBar dulu.
-        // Di Tahap 4 baris ini diganti Navigator.push ke CurugDetailPage.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Kamu memilih ${curug.namaCurug ?? "-"}'),
-            duration: const Duration(seconds: 1),
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CurugDetailPage(curug: curug),
           ),
         );
       },
@@ -399,7 +396,6 @@ class ItemCurug extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              // Placeholder gambar (nanti bisa diganti Image.network / Image.asset)
               Container(
                 width: 88,
                 height: 70,
