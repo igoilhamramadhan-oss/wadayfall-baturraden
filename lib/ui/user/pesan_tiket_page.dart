@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../model/curug.dart';
+import 'metode_pembayaran_page.dart';
 
 class PesanTiketPage extends StatefulWidget {
   final Curug curug;
@@ -387,12 +388,15 @@ class _PesanTiketPageState extends State<PesanTiketPage> {
                     ),
                   ),
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '$_tanggalFormat • $_jumlahTiket tiket • ${Curug.formatRupiah(_totalHarga)}',
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MetodePembayaranPage(
+                          curug: widget.curug,
+                          tanggal: _tanggalFormat,
+                          jumlahTiket: _jumlahTiket,
+                          totalHarga: _totalHarga,
                         ),
-                        duration: const Duration(seconds: 2),
                       ),
                     );
                   },
