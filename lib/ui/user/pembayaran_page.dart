@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../model/pesanan.dart';
+import 'status_pembayaran_page.dart';
 
 class PembayaranPage extends StatefulWidget {
   final Pesanan pesanan;
@@ -508,18 +509,18 @@ class _PembayaranPageState extends State<PembayaranPage> {
                 ),
               ),
               onPressed: () {
-                // Sementara tampilkan SnackBar dulu.
-                // Di Tahap 8 diganti Navigator.pushReplacement ke StatusPembayaranPage
-                // agar user tidak bisa kembali ke halaman bayar lewat tombol Back.
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Konfirmasi ${widget.pesanan.metodePembayaran} • ${widget.pesanan.totalFormat}',
-                    ),
-                    duration: const Duration(seconds: 2),
+                widget.pesanan.statusPembayaran = 'Berhasil';
+                widget.pesanan.kodeBooking ??=
+                    'WF-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => StatusPembayaranPage(pesanan: widget.pesanan),
                   ),
                 );
               },
+      
               child: const Text(
                 'Selesai',
                 style: TextStyle(
