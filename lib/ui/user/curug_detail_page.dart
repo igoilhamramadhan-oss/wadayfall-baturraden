@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../model/curug.dart';
+import 'pesan_tiket_page.dart';
 
 class CurugDetailPage extends StatelessWidget {
   final Curug curug;
@@ -270,11 +271,10 @@ class CurugDetailPage extends StatelessWidget {
                 ),
               ),
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content:
-                        Text('Lanjut pesan tiket ${curug.namaCurug ?? "-"}'),
-                    duration: const Duration(seconds: 1),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PesanTiketPage(curug: curug),
                   ),
                 );
               },
